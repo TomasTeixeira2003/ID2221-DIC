@@ -1,0 +1,39 @@
+image:
+  repository: trinodb/trino
+  tag: latest
+
+service:
+  type: NodePort
+  port: 8080
+
+coordinator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+
+worker:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+catalogs:
+  cassandra: |
+    connector.name=cassandra
+    cassandra.contact-points=cassandra
+    cassandra.native-protocol-port=9042
+    cassandra.allow-drop-table=true
+    cassandra.protocol-version=V4
+    cassandra.load-policy.use-dc-aware=true
+    cassandra.load-policy.dc-aware.local-dc=datacenter1
+    cassandra.load-policy.dc-aware.allow-remote-dc-for-local=true
+

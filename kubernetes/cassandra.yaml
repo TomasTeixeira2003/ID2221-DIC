@@ -52,4 +52,4 @@ spec:
         storageClassName: hostpath
         resources:
           requests:
-            storage: 300Mi
+            storage: 1Gi

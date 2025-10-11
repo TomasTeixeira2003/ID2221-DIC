@@ -15,11 +15,95 @@ echo "🚀 Starting full bootstrap of Kubernetes data pipeline in namespace: $NA
 kubectl get ns $NAMESPACE >/dev/null 2>&1 || kubectl create ns $NAMESPACE
 kubectl config set-context --current --namespace=$NAMESPACE
 
-# === 2️⃣ Deploy HDFS, Cassandra, Superset ===
+# === 2️⃣ Deploy HDFS, Cassandra ===
 kubectl apply -f hdfs-namenode.yaml
 kubectl apply -f hdfs-datanode.yaml
 kubectl apply -f cassandra.yaml
-kubectl apply -f superset.yaml
+
+
+POSTGRES_RELEASE="metabase-postgres"
+METABASE_RELEASE="metabase"
+POSTGRES_PASSWORD="metabase"
+
+echo "🔹 Using namespace: $NAMESPACE"
+
+# === Add Helm repo ===
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+
+# === Deploy PostgreSQL (for Metabase metadata) ===
+echo "🔹 Installing PostgreSQL for Metabase"
+helm install $POSTGRES_RELEASE bitnami/postgresql \
+  --namespace $NAMESPACE \
+  --set auth.username=metabase \
+  --set auth.password=$POSTGRES_PASSWORD \
+  --set auth.database=metabase \
+  --set primary.persistence.size=1Gi \
+  --wait
+
+# === Deploy Metabase ===
+echo "🔹 Creating Metabase Deployment YAML"
+cat <<EOF | kubectl apply -n $NAMESPACE -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: metabase
+spec:
+  selector:
+    app: metabase
+  ports:
+    - port: 3000
+      targetPort: 3000
+      protocol: TCP
+  type: NodePort
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metabase
+  template:
+    metadata:
+      labels:
+        app: metabase
+    spec:
+      containers:
+      - name: metabase
+        image: metabase/metabase:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: MB_DB_TYPE
+          value: "postgres"
+        - name: MB_DB_DBNAME
+          value: "metabase"
+        - name: MB_DB_PORT
+          value: "5432"
+        - name: MB_DB_USER
+          value: "metabase"
+        - name: MB_DB_PASS
+          value: "${POSTGRES_PASSWORD}"
+        - name: MB_DB_HOST
+          value: "${POSTGRES_RELEASE}-postgresql"
+EOF
+
+# === Wait for Metabase to start ===
+echo "🔹 Waiting for Metabase pod to be ready..."
+kubectl rollout status deployment/$METABASE_RELEASE -n $NAMESPACE --timeout=120s
+
+echo
+echo "✅ Metabase deployed successfully in namespace '$NAMESPACE'!"
+echo "🌐 To access Metabase, run:"
+echo "  kubectl get svc metabase -n $NAMESPACE"
+echo
+echo "Default admin setup will be prompted on first login at:"
+echo "  http://<NodeIP>:<NodePort>"
+echo
+echo "📦 PostgreSQL password: ${POSTGRES_PASSWORD}"
 
 # === 3️⃣ Create Spark service account and RBAC ===
 kubectl apply -f - <<EOF
@@ -84,6 +168,38 @@ done
 
 kubectl exec -i $CASSANDRA_POD -- cqlsh -e "CREATE KEYSPACE IF NOT EXISTS dataintensivecomputing WITH replication = {'class':'SimpleStrategy','replication_factor':1};"
 kubectl exec -i $CASSANDRA_POD -- cqlsh -e "CREATE TABLE IF NOT EXISTS dataintensivecomputing.partners (id UUID PRIMARY KEY, name TEXT, surname TEXT, country TEXT);"
+
+
+TRINO_RELEASE="trino"
+CASSANDRA_SERVICE="cassandra"  # change this if your Cassandra service has another name
+CASSANDRA_PORT="9042"
+
+echo "🔹 Using namespace: $NAMESPACE"
+
+# === Add Helm repo ===
+helm repo add trino https://trinodb.github.io/charts
+helm repo update
+
+# === Deploy Trino ===
+echo "🔹 Installing Trino with Cassandra connector"
+helm install $TRINO_RELEASE trino/trino -f trino-values.yaml --namespace $NAMESPACE --wait
+
+echo
+echo "✅ Trino deployed successfully in namespace '$NAMESPACE'!"
+echo "🌐 To access Trino (JDBC/HTTP):"
+echo "  kubectl get svc trino -n $NAMESPACE"
+echo
+echo "🪶 JDBC connection string for Metabase or Superset:"
+echo "  trino://user@trino:8080/cassandra"
+echo
+echo "💡 Example Metabase configuration:"
+echo "  Database type: Trino"
+echo "  Host: trino"
+echo "  Port: 8080"
+echo "  Catalog: cassandra"
+echo "  Schema: <your_keyspace>"
+
+kubectl scale deployment $TRINO_RELEASE-worker --replicas=1 -n $NAMESPACE
 
 # === 7️⃣ Upload sample data to HDFS ===
 HDFS_POD=$(kubectl get pod -l app=hdfs-namenode -o jsonpath="{.items[0].metadata.name}")

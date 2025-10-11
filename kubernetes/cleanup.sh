@@ -13,7 +13,6 @@ echo "🧹 Cleaning up data pipeline in namespace '$NAMESPACE'..."
 kubectl delete job cassandra-init --namespace $NAMESPACE --ignore-not-found
 
 # Delete Deployments
-kubectl delete deployment superset --namespace $NAMESPACE --ignore-not-found
 kubectl delete deployment spark-operator --namespace $NAMESPACE --ignore-not-found
 kubectl delete validatingwebhookconfiguration spark-operator-webhook -n $NAMESPACE --ignore-not-found
 kubectl delete mutatingwebhookconfiguration spark-operator-webhook -n $NAMESPACE --ignore-not-found
@@ -40,10 +39,12 @@ kubectl delete statefulset cassandra --namespace $NAMESPACE --ignore-not-found
 kubectl delete pvc -l app=cassandra
 
 # Delete Services
-kubectl delete svc superset --namespace $NAMESPACE --ignore-not-found
 kubectl delete svc cassandra --namespace $NAMESPACE --ignore-not-found
 kubectl delete svc -l app=hdfs-namenode --namespace $NAMESPACE --ignore-not-found
 kubectl delete svc -l app=hdfs-datanode --namespace $NAMESPACE --ignore-not-found
+helm uninstall metabase-postgres -n $NAMESPACE --ignore-not-found
+kubectl delete deployment metabase -n $NAMESPACE --ignore-not-found
+helm uninstall trino -n $NAMESPACE --ignore-not-found
 
 # Delete namespace
 #kubectl delete namespace $NAMESPACE --ignore-not-found
