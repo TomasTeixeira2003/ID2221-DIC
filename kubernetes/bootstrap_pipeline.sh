@@ -115,6 +115,3 @@ while true; do
     fi
     sleep 5
 done
-
-# === 1️⃣1️⃣ Stream driver logs ===
-kubectl logs -n $NAMESPACE -f $DRIVER_POD
