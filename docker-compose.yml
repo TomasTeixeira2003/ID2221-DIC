@@ -197,9 +197,41 @@ services:
     networks:
       - hadoop-network
 
+  trino:
+    image: trinodb/trino:latest
+    container_name: trino
+    restart: unless-stopped
+    depends_on:
+      - cassandra-1
+    ports:
+      - "8081:8080"   # Trino Web UI (default 8080)
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx1G
+    networks:
+      - hadoop-network
+    volumes:
+      - ./cassandra.properties:/etc/trino/catalog/cassandra.properties
+
+  # === Metabase (BI dashboard) ===
+  metabase:
+    image: metabase/metabase:latest
+    container_name: metabase
+    restart: unless-stopped
+    depends_on:
+      - trino
+    ports:
+      - "3000:3000"   # Metabase UI
+    environment:
+      - MB_DB_FILE=/metabase-data/metabase.db
+    volumes:
+      - metabase-data:/metabase-data
+    networks:
+      - hadoop-network
+
 volumes:
   namenode-data:
   datanode-data:
+  metabase-data:
   cassandra-node-1:
   cassandra-node-2:
   cassandra-node-3:
