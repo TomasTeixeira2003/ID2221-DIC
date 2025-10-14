@@ -7,9 +7,12 @@ WITH replication = {
 USE dataintensivecomputing;
 
 -- Table for processed data
-CREATE TABLE IF NOT EXISTS partners (
-    id UUID PRIMARY KEY,
-    name TEXT,
-    surname TEXT,
-    country TEXT
+CREATE TABLE property_scores (
+    municipality TEXT PRIMARY KEY,
+    avg_sqm_price DOUBLE,
+    property_count INT,
+    price_norm DOUBLE,
+    count_norm DOUBLE,
+    combined_score DOUBLE,
+    overall_rank INT
 );
