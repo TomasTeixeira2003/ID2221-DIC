@@ -18,6 +18,6 @@ CREATE TABLE property_scores (
     overall_rank INT,
     municipality_lattitude DOUBLE,
     municipality_longitude DOUBLE,
-    municipality_lat_bin TEXT,
-    municipality_long_bin TEXT
+    lat_bin DOUBLE,
+    long_bin DOUBLE
 );
