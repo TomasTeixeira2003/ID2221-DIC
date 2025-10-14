@@ -16,7 +16,7 @@ CREATE TABLE property_scores (
     count_norm DOUBLE,
     combined_score DOUBLE,
     overall_rank INT,
-    municipality_lattitude DOUBLE,
+    municipality_latitude DOUBLE,
     municipality_longitude DOUBLE,
     lat_bin DOUBLE,
     long_bin DOUBLE
