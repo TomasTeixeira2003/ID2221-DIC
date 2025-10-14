@@ -14,5 +14,7 @@ CREATE TABLE property_scores (
     price_norm DOUBLE,
     count_norm DOUBLE,
     combined_score DOUBLE,
-    overall_rank INT
+    overall_rank INT,
+    municipality_lattitude DOUBLE,
+    municipality_longitude DOUBLE
 );
