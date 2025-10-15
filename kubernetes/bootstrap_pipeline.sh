@@ -119,7 +119,7 @@ until kubectl exec -i $CASSANDRA_POD -- cqlsh -e "describe keyspaces" >/dev/null
     sleep 5
 done
 
-kubectl cp ../cassandra-init/init.cql $CASSANDRA_POD:/tmp/init.cql
+kubectl cp ../common/cassandra-init/init.cql $CASSANDRA_POD:/tmp/init.cql
 kubectl exec -i $CASSANDRA_POD -- cqlsh -f /tmp/init.cql
 
 helm repo add trino https://trinodb.github.io/charts
@@ -130,7 +130,7 @@ helm install $TRINO_RELEASE trino/trino -f trino-values.yaml --namespace $NAMESP
 kubectl scale deployment $TRINO_RELEASE-worker --replicas=1 -n $NAMESPACE
 
 HDFS_POD=$(kubectl get pod -l app=hdfs-namenode -o jsonpath="{.items[0].metadata.name}")
-kubectl cp ../SwedenHousingPrices.csv $HDFS_POD:/tmp/SwedenHousingPrices.csv
+kubectl cp ../common/SwedenHousingPrices.csv $HDFS_POD:/tmp/SwedenHousingPrices.csv
 
 kubectl exec -i $HDFS_POD -- hdfs dfs -mkdir -p $HDFS_INPUT_DIR
 kubectl exec -i $HDFS_POD -- hdfs dfs -put -f /tmp/SwedenHousingPrices.csv $HDFS_INPUT_DIR

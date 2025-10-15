@@ -212,26 +212,36 @@ services:
     volumes:
       - ./cassandra.properties:/etc/trino/catalog/cassandra.properties
 
-  # === Metabase (BI dashboard) ===
-  metabase:
-    image: metabase/metabase:latest
-    container_name: metabase
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: grafana
     restart: unless-stopped
     depends_on:
       - trino
+      - cassandra-1
     ports:
-      - "3000:3000"   # Metabase UI
+      - "3000:3000"   # Grafana UI
     environment:
-      - MB_DB_FILE=/metabase-data/metabase.db
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=trino-datasource
+      - GF_DATASOURCES__DATASOURCE_1__NAME=Cassandra
+      - GF_DATASOURCES__DATASOURCE_1__TYPE=trino-datasource
+      - GF_DATASOURCES__DATASOURCE_1__URL=http://trino:8080
+      - GF_DATASOURCES__DATASOURCE_1__ACCESS=proxy
+      - GF_DATASOURCES__DATASOURCE_1__ISDEFAULT=true
     volumes:
-      - metabase-data:/metabase-data
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboardproviders:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks:
       - hadoop-network
 
 volumes:
   namenode-data:
   datanode-data:
-  metabase-data:
+  grafana-data:
   cassandra-node-1:
   cassandra-node-2:
   cassandra-node-3:
