@@ -1,13 +1,11 @@
 #!/bin/bash
 set -e
 
-# === Configuration ===
 NAMESPACE="default"
-REPLICAS=1   # Change this if you want more replicas when restarting
+REPLICAS=1
 
-echo "🚀 Starting all components in namespace '$NAMESPACE'..."
+echo "Starting all components in namespace '$NAMESPACE'..."
 
-# === 1️⃣ Scale Deployments up ===
 DEPLOYMENTS=$(kubectl get deployments -n $NAMESPACE -o name 2>/dev/null || true)
 if [[ -n "$DEPLOYMENTS" ]]; then
   echo "Scaling deployments to $REPLICAS replicas..."
@@ -18,7 +16,6 @@ else
   echo "No deployments found in namespace $NAMESPACE"
 fi
 
-# === 2️⃣ Scale StatefulSets up ===
 STATEFULSETS=$(kubectl get statefulsets -n $NAMESPACE -o name 2>/dev/null || true)
 if [[ -n "$STATEFULSETS" ]]; then
   echo "Scaling statefulsets to $REPLICAS replicas..."
@@ -29,4 +26,4 @@ else
   echo "No statefulsets found in namespace $NAMESPACE"
 fi
 
-echo "✅ All components in namespace '$NAMESPACE' are started!"
+echo "All components in namespace '$NAMESPACE' are started!"

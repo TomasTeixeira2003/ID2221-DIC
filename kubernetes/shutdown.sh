@@ -1,12 +1,10 @@
 #!/bin/bash
 set -e
 
-# === Configuration ===
 NAMESPACE="default"
 
-echo "🛑 Stopping all components in namespace '$NAMESPACE'..."
+echo "Stopping all components in namespace '$NAMESPACE'..."
 
-# === 1️⃣ Scale Deployments down ===
 DEPLOYMENTS=$(kubectl get deployments -n $NAMESPACE -o name 2>/dev/null || true)
 if [[ -n "$DEPLOYMENTS" ]]; then
   echo "Scaling deployments to 0 replicas..."
@@ -17,7 +15,6 @@ else
   echo "No deployments found in namespace $NAMESPACE"
 fi
 
-# === 2️⃣ Scale StatefulSets down ===
 STATEFULSETS=$(kubectl get statefulsets -n $NAMESPACE -o name 2>/dev/null || true)
 if [[ -n "$STATEFULSETS" ]]; then
   echo "Scaling statefulsets to 0 replicas..."
@@ -28,17 +25,16 @@ else
   echo "No statefulsets found in namespace $NAMESPACE"
 fi
 
-# === 4️⃣ Verify all pods are stopped ===
 echo "Waiting for pods to terminate..."
 for i in {1..30}; do
   PODS=$(kubectl get pods -n $NAMESPACE --no-headers 2>/dev/null | grep -v "Completed" || true)
   if [[ -z "$PODS" ]]; then
-    echo "✅ All pods stopped."
+    echo "All pods stopped."
     exit 0
   fi
   echo "⏳ Pods still running..."
   sleep 5
 done
 
-echo "⚠️ Some pods are still running after timeout. Check manually with:"
+echo "Some pods are still running after timeout. Check manually with:"
 echo "   kubectl get pods -n $NAMESPACE"
