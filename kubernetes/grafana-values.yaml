@@ -9,6 +9,9 @@ service:
   type: NodePort
   nodePort: 32000
 
+initChownData:
+  enabled: false
+
 plugins:
   - trino-datasource
 
