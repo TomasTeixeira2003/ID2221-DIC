@@ -11,6 +11,7 @@ Before running the deployment script, ensure you have the following installed an
 ### 1. **Kubernetes Cluster**
 - A running Kubernetes cluster (e.g., Minikube, kind, or cloud-based).
 - `kubectl` configured to access your cluster.
+- Enough Resources to run the cluster (Recommended 12GB RAM on the cluster - may work with less but I had problems with Cassandra crashing)
 
 ### 2. **Helm**
 - Helm 3 installed.
