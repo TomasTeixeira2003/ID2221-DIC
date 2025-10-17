@@ -1,8 +1,21 @@
-## Open up port 7000 cause cassandra doesn't work without it with this config
+# Data Pipeline Deployments
 
-## Run the script after every service is up to copy the test file to hdfs and initialize the cassandra schema.
+This repository contains a complete data pipeline that includes **HDFS, Cassandra, Spark, Trino, PostgreSQL, and Grafana**. We provide **two different deployment setups**:
 
-Currently: we have a HDFS to Spark to NoSQL (cassandraDB) connection
+1. **Kubernetes-based deployment**  
+2. **Docker Compose-based deployment**
 
-`setup.sh` requried for setting up directories for storing .csv files in HDFS as well as adding cassandra keyspace
+---
 
+## How to Use
+
+Each deployment has its own folder with a dedicated `README.md` that contains all instructions, prerequisites, and scripts for that setup.
+
+### 1. Kubernetes
+```bash
+cd kubernetes
+```
+
+### 2. Docker Compose
+```bash
+cd docker-compose
