@@ -41,7 +41,9 @@ kubectl delete pvc -l app.kubernetes.io/instance=grafana --namespace $NAMESPACE 
 kubectl delete pvc -l app.kubernetes.io/instance=grafana-postgres --namespace $NAMESPACE --ignore-not-found
 kubectl delete configmap grafana-dashboards --namespace $NAMESPACE --ignore-not-found
 kubectl delete configmap -l app.kubernetes.io/name=grafana --namespace $NAMESPACE --ignore-not-found
+kubectl delete configmap spark-job-script --namespace $NAMESPACE --ignore-not-found
 kubectl delete secret -l app.kubernetes.io/name=grafana --namespace $NAMESPACE --ignore-not-found
+kubectl delete secret spark-operator-webhook-certs --namespace $NAMESPACE --ignore-not-found
 kubectl delete namespace spark-operator --ignore-not-found
 
 echo "Cleanup complete!"
