@@ -37,7 +37,7 @@ helm install $POSTGRES_RELEASE bitnami/postgresql \
   --wait
 
 kubectl create configmap grafana-dashboards \
---from-file=property_scores.json=./grafana-dashboards/property_scores.json \
+--from-file=property_scores.json=../common/grafana/dashboards/property_scores.json \
 -n $NAMESPACE
 
 echo "Installing Grafana"

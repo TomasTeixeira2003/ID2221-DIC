@@ -32,7 +32,7 @@ for i in {1..30}; do
     echo "All pods stopped."
     exit 0
   fi
-  echo "⏳ Pods still running..."
+  echo "Pods still running..."
   sleep 5
 done
 

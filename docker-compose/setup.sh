@@ -15,3 +15,5 @@ until docker exec -i $CASSANDRA_CONTAINER cqlsh -e "describe keyspaces" >/dev/nu
 done
 
 docker exec -i $CASSANDRA_CONTAINER cqlsh < ../common/cassandra-init/init.cql
+
+echo "Created Cassandra schema!"
